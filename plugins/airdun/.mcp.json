@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "airdun": {
+      "type": "http",
+      "url": "https://mcp.airdun.com/mcp"
+    }
+  }
+}

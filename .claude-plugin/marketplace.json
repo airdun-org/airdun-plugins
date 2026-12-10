@@ -1,0 +1,16 @@
+{
+  "name": "airdun",
+  "owner": {
+    "name": "Airdun"
+  },
+  "metadata": {
+    "description": "Airdun plugins for Claude Code, Cowork and claude.ai."
+  },
+  "plugins": [
+    {
+      "name": "airdun",
+      "source": "./plugins/airdun",
+      "description": "Recover failed Stripe payments and run Airdun workflows, campaigns and contact imports from Claude."
+    }
+  ]
+}

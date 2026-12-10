@@ -1,0 +1,12 @@
+{
+  "name": "airdun",
+  "description": "Recover failed Stripe payments and run Airdun workflows, campaigns and contact imports from Claude.",
+  "author": {
+    "name": "Airdun",
+    "url": "https://airdun.com"
+  },
+  "homepage": "https://airdun.com",
+  "repository": "https://github.com/airdun-org/airdun-plugins",
+  "license": "MIT",
+  "keywords": ["airdun", "stripe", "failed payments", "dunning", "workflows", "email", "sms"]
+}
