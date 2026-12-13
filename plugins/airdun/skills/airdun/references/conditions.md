@@ -16,10 +16,11 @@ A condition (trigger "when", filter node, branch path) is {payment?: [field cond
   { "kind": "segment", "operator": "in", "segmentId": "<a PUBLISHED segment id>" },
   { "kind": "reachability", "channel": "SMS", "state": "REACHABLE" },
   { "kind": "subscription", "channel": "EMAIL", "state": "UNSUBSCRIBED" },
+  { "kind": "emailTracking", "state": "NEVER_ASKED" },
   { "op": "or", "conditions": [ ... ] }
 ] }
 ```
-A group is {op: "and"|"or", conditions: [...]}; the five condition kinds follow.
+A group is {op: "and"|"or", conditions: [...]}; the six condition kinds follow.
 
 ### kind "property": {kind: "property", key, operator, value?}
 - key: properties_read lists the keys with their type and the operators each allows (operators); an unknown key is PROPERTY_UNKNOWN (with suggestions), an operator its type does not allow OPERATOR_INCOMPATIBLE (details.allowed).
@@ -45,6 +46,9 @@ Whether Airdun can reach the contact on that channel, computed now (never stored
 
 ### kind "subscription": {kind: "subscription", channel: "EMAIL"|"SMS"|"WHATSAPP", state: "SUBSCRIBED"|"UNSUBSCRIBED"|"NOT_STATED"}
 The contact's MARKETING subscription as last stated for its CURRENT email (EMAIL) or phone number (SMS, WHATSAPP); NOT_STATED: never stated, or no address on that channel. contact_get shows it per channel. It decides nothing by itself: a marketing email is still sent to NOT_STATED (opt-out), a marketing text needs SUBSCRIBED (opt-in), a transactional or recovery message ignores it.
+
+### kind "emailTracking": {kind: "emailTracking", state: "ACCEPTED"|"REFUSED"|"NEVER_ASKED"}
+The contact's consent to the measure of its email OPENS AND CLICKS, as last stated for its CURRENT email; NEVER_ASKED: never stated, or no email. Whatever the contact's country. contact_get shows it (and whether the contact is in France). The rules it feeds, for you to explain (the measure itself is decided by Airdun, never by you): nothing is measured unless the workspace turned "Measure opens and clicks" on (Settings › Email, with a verified tracking domain); a contact in France (its country property, else its phone's country) is measured only once it ACCEPTED, the French data protection authority (CNIL) requires it; without it, only the day of its last open is kept, on transactional emails only; a contact outside France, or whose country is unknown, is measured; an explicit REFUSED is honoured wherever the contact lives. To ask the contacts who never answered: a segment {kind: "emailTracking", state: "NEVER_ASKED"} (add a country condition to aim at France) as a campaign's audience, and an email whose text cites {{tracking.consent_url}}: each contact gets its own link to the consent page, where it answers Yes or No thanks itself. Never state a consent the user did not report (contact_operate {emailTracking}, confirmed). A REFUSED the customer stated THEMSELVES (on the consent page or with the link at the bottom of an email) is final for the merchant: a later accepted from you, the app, an import or the API is recorded and ignored; only the customer can change it, from the consent page (send them {{tracking.consent_url}}).
 
 ### Limits
 - Groups nest 3 deep at most (the root is level 1); 50 conditions at most, "where" rows included; 200 once every cited segment is replaced by its own filter (TOO_MANY_CONDITIONS). A list (is_any_of, is_none_of) holds 1 to 100 values; a text 1000 characters at most. An empty root "and" means everyone; any other empty group is refused.
