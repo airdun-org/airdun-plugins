@@ -6,11 +6,11 @@ A workflow is ONE trigger, a main path of nodes, and reactions that start their 
 
 | trigger | what starts it | "this event" fields (conditions: topic "conditions"; messages {{event.<field>}}) | not available |
 |---|---|---|---|
-| {"event": "payment_failed"} | a failed subscription payment (one run per failed payment) | none (the payment fields) | |
 | {"event": "<custom event>"} | each event the merchant's backend sends, received after activation | the event's own typed fields | offers, wall, payment, reactions (a goal is optional) |
 | {"event": "property_updated", "property": "<key>"} | the contact property <key> changes (a contact created already carrying it also starts it; re-sending the same value starts nothing) | oldValue and newValue (typed as the property), source | offers, wall, payment, reactions (a goal is optional) |
 | {"event": "contact_created"} | a contact is added to Airdun (first seen) | source | offers, wall, payment, reactions (a goal is optional) |
 | {"event": "segment_entered", "segment": "<segment id>"} or {"event": "segment_left", "segment": "<segment id>"} | a contact ENTERS (or LEAVES) the PUBLISHED segment <segment id> | none (the contact's own variables and conditions) | offers, wall, payment, reactions (a goal is optional) |
+| {"event": "payment_failed"} | a failed Stripe subscription payment (one run per failed payment; needs Stripe connected) | none (the payment fields) | |
 
 "property" is REQUIRED on property_updated (TRIGGER_PROPERTY_REQUIRED), must be a key of properties_read (TRIGGER_PROPERTY_UNKNOWN, details.suggestions) and is refused on any other trigger (TRIGGER_PROPERTY_NOT_ALLOWED). Trigger AND property are locked after the first publication (WORKFLOW.TRIGGER_EVENT_LOCKED): create another workflow to watch another property. A property or contact_created workflow follows the rules of an event workflow below (one run at a time per contact, 10 runs a day per contact, only changes after the activation, ends COMPLETED; emails transactional or marketing).
 
@@ -24,20 +24,22 @@ Segment trigger ("segment_entered" / "segment_left"): "segment" is REQUIRED (TRI
 BULK WARNING: there is NO volume guard. A change made to many contacts at once (a bulk edit, an import, a sync, contact_update_properties in a loop) starts a run, and so a message, for EACH of them. A segment workflow too: many contacts entering the segment at once (a bulk edit, an import, a sync, a change to the segment's own filter once published, a new property value on a segment's worth of contacts) start a run for EACH of them. Before activating a property, contact_created or segment workflow, and before changing that property on many contacts, tell the user how many contacts it will enter.
 
 The kinds in detail:
-- **payment_failed** (the failed payment workflow): one run per (workflow, failed payment). A run ends when its goal is reached (the invoice is paid), when its failed payment is lost (invoice voided, subscription canceled), at an exit node, or when stopped.
 - **a custom event** (an EVENT workflow): "trigger": {"event": "order_shipped"} where the name is a custom event the workspace has received or declared (events_read, topic "events"). One run per event received AFTER the activation. It has NO failed payment, NO pauseWhile and NO reactions, and NO goal unless you give it an optional one (part "Goal" below): it walks its path (waits, filters, branches on the contact's data, email, SMS, WhatsApp, team notification) and ENDS on its own with the outcome COMPLETED (or CONVERTED when its goal was reached, at an exit node, or when stopped). A contact with a run of the workflow in progress starts no other (the event is skipped, never queued), and a contact starts at most 10 runs a day per workflow. What is refused, each with its own issue code: offer and in_app (wall) steps, payment conditions, reactions, payment.* variables in messages and team texts, the payment goal (invoice_paid), a pause. A WhatsApp message there is body only (no pay button): write it without {{payment.invoice_url}}. THE EVENT'S OWN DATA is usable: in conditions through the "event" part (trigger "when", filter nodes, branch paths: topic "conditions") and in messages and team texts as {{event.<field>}} (topic "messages"). Trigger "when" takes an "event" part (the started-by event's fields) and a "contact" part, no payment part. A custom event the workspace neither received nor declared is TRIGGER_EVENT_UNKNOWN: declare it (event_write, only a name and fields the user gives you) or ask the user to send one first. The trigger of a workflow can change only until its first activation (a published workflow answers WORKFLOW.TRIGGER_EVENT_LOCKED): the app picks the event from the ones already received or declared, and refuses to change a draft's trigger while it holds a step or condition the new trigger refuses (offers, the wall, reactions, payment rows or event rows); do the same, never delete it for the user.
+- **payment_failed** (the failed payment workflow): one run per (workflow, failed payment). A run ends when its goal is reached (the invoice is paid), when its failed payment is lost (invoice voided, subscription canceled), at an exit node, or when stopped.
 
 ```
 {
   "formatVersion": 1,
-  "trigger": { "event": "payment_failed", "when": { "payment": [ ... ], "contact": { ...contact filter... } } },
-  "goal": { "kind": "invoice_paid" },
-  "pauseWhile": ["payment_processing"],
+  "trigger": { "event": "signup_completed", "when": { "event": [ ... ], "contact": { ...contact filter... } } },
+  "goal": null,
+  "pauseWhile": [],
   "start": "<first node id of the main path, or null>",
   "nodes": [ ... ],
-  "reactions": [ ... ]
+  "reactions": []
 }
 ```
+
+A payment workflow has, instead: "trigger": { "event": "payment_failed", "when": { "payment": [ ... ], "contact": { ... } } }, "goal": { "kind": "invoice_paid" }, "pauseWhile": ["payment_processing"], and may have "reactions": [ ... ].
 
 - Ids (nodes, branch paths, reactions): a letter or digit, then letters, digits, "_" or "-", 64 at most. Every edge is a "next" (a node id, or null: that path ends there).
 - At most 100 nodes, 20 reactions, 10 paths per branch. Node types: send, in_app, wait, filter, branch, exit, notify_team, webhook, offer.

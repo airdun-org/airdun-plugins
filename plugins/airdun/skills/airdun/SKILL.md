@@ -1,6 +1,6 @@
 ---
 name: airdun
-description: "How to work in an Airdun workspace through the Airdun MCP tools: failed Stripe payments, workflows (payment recovery or triggered by events, segments and properties), messages (email, SMS, WhatsApp, in-app), segments, contacts, contact imports, campaigns, events from the merchant's backend, and setting up a workspace from empty to a first test. Use it whenever a task involves Airdun or one of its tools."
+description: "How to work in an Airdun workspace through the Airdun MCP tools: multi-channel customer communication (email, SMS, WhatsApp, in-app, Slack), workflows triggered by events, properties, segments or failed Stripe payments, campaigns, messages, segments, contacts, contact imports, events from the merchant's backend, deliverability, and setting up a workspace from empty to a first test. Use it whenever a task involves Airdun or one of its tools."
 ---
 
 <!-- Generated from the Airdun MCP guide (apps/api/src/modules/mcp/tools/guide.content.ts) by `pnpm --filter @app/api plugin:export`. Do not edit by hand. -->
@@ -16,17 +16,21 @@ Every topic of the `airdun_guide` tool is also a file next to this one. When the
 | `references/conditions.md` | Conditions and the contact filter |
 | `references/messages.md` | Messages: channels, variables, publication, translation |
 | `references/campaigns.md` | Campaigns: a one-off email or text to an audience, now or at a local time, how to build and send one |
-| `references/imports.md` | Contact imports: reading what an import did (status, counts, refusal codes); an agent never starts one or sees a cell |
+| `references/imports.md` | Contact imports: opening one, mapping its columns and starting it after the user confirms; an agent never carries the file or sees a cell |
 | `references/events.md` | Events from the merchant’s backend: custom events, the server API, what an agent can and cannot do |
 | `references/issues.md` | Validation issues and refusals, and how to fix them |
 | `references/confirmation.md` | The two-step confirmation of consequential gestures |
-| `references/example.md` | A complete, valid workflow (the reference example) |
+| `references/example.md` | Complete, valid workflows, one per kind of trigger |
 
 The Airdun MCP server is the source of truth. If a tool answers something these files do not describe (a tool, a field or a code you do not find here), call `airdun_guide` with that topic: the server's copy may be newer than this plugin.
 
 # Airdun for agents
 
-Airdun recovers failed subscription payments for a merchant using Stripe. You act in ONE workspace, for the member who connected you. Everything here is the merchant's data: contacts (their customers), failed payments (failed Stripe invoices), workflows (what Airdun does when a payment fails, or when an event your customers' backend sends happens), messages (each workflow step's email, SMS, WhatsApp or wall text), segments (saved contact filters), campaigns (a one-off email or text to an audience, airdun_guide "campaigns"), sends and runs (what happened).
+Airdun is where a merchant talks to its customers: automated workflows and one-off campaigns, by email, SMS and WhatsApp, plus an in-app component, Slack messages to the merchant's team and calls to the merchant's own server. All of it can be run from here: building, writing, publishing, sending and reading the results, with the user confirming what has consequences. You act in ONE workspace, for the member who connected you.
+
+Everything here is the merchant's data: contacts (their customers, with properties and events, sent by the merchant's backend, imported from a file, added by hand or read from Stripe), segments (saved contact filters), workflows (what Airdun does when something happens: an event from the merchant's backend, a property that changes, a contact added, a contact entering or leaving a segment, a failed payment), messages (each workflow step's email, SMS, WhatsApp or wall text), campaigns (one email or text to an audience, airdun_guide "campaigns"), runs and sends (what happened).
+
+Recovering failed Stripe payments is ONE use case, available when the merchant connected Stripe: failed payments, their workflows, offers and the wall exist only there. Do not assume it is what the user wants: start from what they ask (onboarding, trial ending, order follow-up, win-back, a payment that failed...) and pick the trigger that fits.
 
 ## Tools
 - Read (any member): airdun_guide, workspace_get, sending_domains_read, members_read, member_invite, contacts_search, contact_get, properties_read, events_read, segments_read, failed_payments_read, workflows_read, workflow_runs_read, sends_read, messages_read, campaigns_read, contact_imports_read, validate.
