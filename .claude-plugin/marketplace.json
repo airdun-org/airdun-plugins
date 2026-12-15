@@ -10,7 +10,7 @@
     {
       "name": "airdun",
       "source": "./plugins/airdun",
-      "description": "Recover failed Stripe payments and run Airdun workflows, campaigns and contact imports from Claude."
+      "description": "Run your customer communication from Claude with Airdun: workflows and campaigns by email, SMS, WhatsApp and in-app, segments, contacts and results. Includes failed Stripe payment recovery."
     }
   ]
 }

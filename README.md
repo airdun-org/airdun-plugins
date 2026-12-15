@@ -1,6 +1,8 @@
 # Airdun plugins for Claude
 
-The Airdun plugin connects Claude to your Airdun workspace. With it, Claude can read your failed Stripe payments, contacts and workflows, write workflows, messages, segments and campaigns, and prepare contact imports. Anything with consequences, such as activating a workflow or sending a campaign, waits for your confirmation in the conversation.
+Airdun is a platform for multi-channel customer communication: workflows and campaigns by email, SMS, WhatsApp and in-app, started by events from your backend, changes to your contacts and segments, or failed Stripe payments.
+
+This plugin connects Claude to your Airdun workspace, so you can manage all of it from a conversation. Claude reads your contacts, segments, workflows and results, writes workflows, messages, segments and campaigns, and prepares contact imports. Anything with consequences, such as activating a workflow or sending a campaign, waits for your confirmation in the conversation.
 
 The plugin contains:
 

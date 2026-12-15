@@ -1,8 +1,8 @@
 # Airdun
 
-Airdun recovers failed Stripe subscription payments and runs the workflows, messages and campaigns that go with them. This plugin connects Claude to your Airdun workspace.
+Airdun is a platform for multi-channel customer communication: workflows and campaigns by email, SMS, WhatsApp and in-app, started by events from your backend, changes to your contacts and segments, or failed Stripe payments. This plugin connects Claude to your Airdun workspace, so you can manage all of it from a conversation.
 
-With it, Claude can read your failed payments, contacts, segments and workflows, and see what was sent and why. If you are an owner or an admin, Claude can also draft workflows, write their emails, texts and in-app messages, build segments and campaigns, and prepare contact imports. Anything with consequences, such as publishing a message, activating a workflow or sending a campaign, waits for your confirmation in the conversation.
+With it, Claude can read your contacts, segments, workflows and campaigns, and see what was sent and why, failed payments included if you connected Stripe. If you are an owner or an admin, Claude can also draft workflows, write their emails, texts and in-app messages, build segments and campaigns, and prepare contact imports. Anything with consequences, such as publishing a message, activating a workflow or sending a campaign, waits for your confirmation in the conversation.
 
 ## What the plugin contains
 
